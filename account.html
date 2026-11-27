@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LearnHub - Account</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,Segoe UI,Arial,sans-serif;color:#1b1f2a;background:linear-gradient(135deg,#4f46e5,#7c3aed);min-height:100vh;display:flex;flex-direction:column}
+header{padding:16px 6vw}.logo{font-weight:800;font-size:22px;color:#fff;text-decoration:none}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:420px;box-shadow:0 10px 30px #0003}
+.tabs{display:flex;background:#eef;border-radius:10px;padding:4px;margin-bottom:20px}
+.tabs button{flex:1;border:0;padding:10px;border-radius:8px;font-weight:600;font-size:15px;cursor:pointer;background:none;color:#4f46e5}
+.tabs button.on{background:#4f46e5;color:#fff}
+form{display:none;gap:12px}form.on{display:grid}h2{margin-bottom:2px}.sub{color:#666;font-size:14px;margin-bottom:6px}
+label{font-size:13px;font-weight:600;display:grid;gap:5px}
+input,select{padding:11px;border:1px solid #ccd;border-radius:8px;font-size:15px;width:100%}
+.btn{border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:600;cursor:pointer;background:#4f46e5;color:#fff}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:400}.chk input{width:auto}
+.err{color:#c0262d;font-size:13px;min-height:16px}.alt{text-align:center;font-size:14px;color:#555}.alt a{color:#4f46e5;font-weight:600;cursor:pointer}
+</style></head><body>
+<header><a class="logo" href="index.html">LearnHub</a></header>
+<main><div class="box">
+<div class="tabs"><button id="tl" onclick="show('login')">Log in</button><button id="tr" onclick="show('register')">Sign up</button></div>
+<form id="login" onsubmit="return doLogin(event)">
+<h2>Welcome back</h2><p class="sub">Log in to manage your bookings.</p>
+<label>Email<input id="le" type="email" required placeholder="you@example.com"></label>
+<label>Password<input id="lp" type="password" required placeholder="Your password"></label>
+<div class="err" id="lerr"></div><button class="btn">Log in</button>
+<p class="alt">New here? <a onclick="show('register')">Create an account</a></p></form>
+<form id="register" onsubmit="return reg(event)">
+<h2>Create your account</h2><p class="sub">Sign up to book and track your courses.</p>
+<label>Full name<input id="rn" required maxlength="100" placeholder="Your name"></label>
+<label>Email<input id="re" type="email" required placeholder="you@example.com"></label>
+<label>Phone<input id="rph" type="tel" maxlength="30" placeholder="01x xxxx xxxx"></label>
+<label>Password<input id="p1" type="password" required minlength="10" maxlength="72" placeholder="At least 10 characters, letters and digits"></label>
+<label>Confirm password<input id="p2" type="password" required placeholder="Repeat password"></label>
+<label>Interested in<select id="rc"><option>Web Development</option><option>Python Basics</option><option>UI Design</option></select></label>
+<label class="chk"><input type="checkbox" required> I agree to the terms and privacy policy</label>
+<div class="err" id="err"></div>
+<button class="btn">Create account</button>
+<p class="alt">Already have an account? <a onclick="show('login')">Log in</a></p></form>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script>
+function show(t){for(const x of ['login','register']){document.getElementById(x).classList.toggle('on',x==t);document.getElementById('t'+x[0]).classList.toggle('on',x==t)}history.replaceState(null,'','#'+t)}
+async function doLogin(e){e.preventDefault();const {error}=await db.auth.signInWithPassword({email:le.value,password:lp.value});
+ if(error){lerr.textContent=error.message;return false}location.href='index.html';return false}
+async function reg(e){e.preventDefault();const er=document.getElementById('err');if(p1.value!=p2.value){er.textContent='Passwords do not match';return false}
+ if(!/[A-Za-z]/.test(p1.value)||!/[0-9]/.test(p1.value)){er.textContent='Password needs letters and digits';return false}
+ const {data,error}=await db.auth.signUp({email:re.value,password:p1.value,options:{data:{full_name:rn.value,phone:rph.value,interest:rc.value}}});
+ if(error){er.textContent=error.message;return false}
+ const s=await getUser();if(s){location.href='index.html'}else{er.style.color='#157a3c';er.textContent='Check your email to confirm your account, then log in.'}return false}
+show(location.hash=='#register'?'register':'login')
+</script></body></html>

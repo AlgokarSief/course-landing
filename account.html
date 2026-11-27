@@ -44,7 +44,7 @@ async function doLogin(e){e.preventDefault();const {error}=await db.auth.signInW
  if(error){lerr.textContent=error.message;return false}location.href='index.html';return false}
 async function reg(e){e.preventDefault();const er=document.getElementById('err');if(p1.value!=p2.value){er.textContent='Passwords do not match';return false}
  if(!/[A-Za-z]/.test(p1.value)||!/[0-9]/.test(p1.value)){er.textContent='Password needs letters and digits';return false}
- const {data,error}=await db.auth.signUp({email:re.value,password:p1.value,options:{data:{full_name:rn.value,phone:rph.value,interest:rc.value}}});
+ const {data,error}=await db.auth.signUp({email:re.value,password:p1.value,options:{emailRedirectTo:new URL("index.html",location.href).href,data:{full_name:rn.value,phone:rph.value,interest:rc.value}}});
  if(error){er.textContent=error.message;return false}
  const s=await getUser();if(s){location.href='index.html'}else{er.style.color='#157a3c';er.textContent='Check your email to confirm your account, then log in.'}return false}
 show(location.hash=='#register'?'register':'login')

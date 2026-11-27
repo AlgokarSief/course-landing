@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LearnHub - Book your course</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:system-ui,Segoe UI,Arial,sans-serif;color:#1b1f2a;background:#f6f7fb}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 6vw;background:#fff;box-shadow:0 1px 6px #0001;position:sticky;top:0}
+.logo{font-weight:800;font-size:22px;color:#4f46e5}
+.btn{border:0;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:600;cursor:pointer;background:#4f46e5;color:#fff}
+.btn.ghost{background:#fff;color:#4f46e5;border:2px solid #4f46e5}
+.hero{text-align:center;padding:70px 6vw 50px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff}
+.hero h1{font-size:clamp(28px,5vw,48px);margin-bottom:14px}.hero p{opacity:.9;margin-bottom:26px;font-size:18px}
+.hero .btn{background:#fff;color:#4f46e5;padding:14px 30px;font-size:17px}
+section{padding:50px 6vw}h2{text-align:center;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:1000px;margin:auto}
+.card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 10px #0001}
+.card h3{margin-bottom:8px}.card p{color:#555;margin-bottom:14px;font-size:14px}.price{font-weight:700;color:#4f46e5;margin-bottom:14px}
+form.book{max-width:440px;margin:auto;background:#fff;padding:26px;border-radius:16px;box-shadow:0 2px 10px #0001;display:grid;gap:12px}
+input,select{padding:11px;border:1px solid #ccd;border-radius:8px;font-size:15px;width:100%}
+footer{text-align:center;padding:24px;color:#777;font-size:13px}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}.box{background:#fff;border-radius:16px;padding:26px;width:100%;max-width:360px;display:grid;gap:12px}
+</style></head><body>
+<header><div class="logo">LearnHub</div><div id="nav"></div></header>
+<div class="hero"><h1>Learn a new skill this month</h1><p>Small groups. Real instructors. Book your seat in under a minute.</p><a href="#book"><button class="btn">Book a course</button></a></div>
+<section><h2>Popular courses</h2><div class="grid">
+<div class="card"><h3>Web Development</h3><p>HTML, CSS and JavaScript from zero. 8 weeks.</p><div class="price">1,500 EGP</div><a href="#book"><button class="btn">Book</button></a></div>
+<div class="card"><h3>Python Basics</h3><p>Write your first programs and automate tasks. 6 weeks.</p><div class="price">1,200 EGP</div><a href="#book"><button class="btn">Book</button></a></div>
+<div class="card"><h3>UI Design</h3><p>Design clean interfaces in Figma. 4 weeks.</p><div class="price">1,000 EGP</div><a href="#book"><button class="btn">Book</button></a></div></div></section>
+<section id="book"><h2>Reserve your seat</h2><form class="book" id="bf">
+<input id="bn" placeholder="Full name" required maxlength="100"><input id="bp" type="tel" placeholder="Phone" maxlength="30"><select id="bc"><option>Web Development</option><option>Python Basics</option><option>UI Design</option></select><div id="bm" style="font-size:14px;min-height:18px"></div><button class="btn">Book now</button></form></section>
+<footer>© 2026 LearnHub (demo)</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script><script>
+(async()=>{const u=await getUser();
+document.getElementById('nav').innerHTML=u?'<a href="bookings.html"><button class="btn ghost">My bookings</button></a> <button class="btn" id="lo">Log out</button>':'<a href="account.html#register"><button class="btn ghost">Sign up</button></a> <a href="account.html#login"><button class="btn">Log in</button></a>';
+if(u)document.getElementById('lo').onclick=async()=>{await db.auth.signOut();location.reload()};
+document.getElementById('bf').onsubmit=async e=>{e.preventDefault();const m=document.getElementById('bm');
+ if(!u){location.href='account.html#login';return}
+ const {error}=await db.from('bookings').insert({course:bc.value,full_name:bn.value,phone:bp.value});
+ m.style.color=error?'#c0262d':'#157a3c';if(error){m.textContent=error.message.includes('limit')?'Booking limit reached (20 per account).':'Could not save the booking. Please try again.'}else{m.textContent='Booked! See it in ';const a=document.createElement('a');a.href='bookings.html';a.textContent='My bookings';m.appendChild(a)}}})();
+</script></body></html>
